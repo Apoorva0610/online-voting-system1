@@ -1,0 +1,366 @@
+]<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Online Voting System</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(120deg, #74ebd5, #9face6);
+    padding: 20px;
+}
+
+.box {
+    background: #fff;
+    padding: 20px;
+    max-width: 650px;
+    margin: auto;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+h2, h3 { text-align: center; }
+
+input, button {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+}
+
+button {
+    background: #6c63ff;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover { background: #5548d9; }
+
+.hidden { display: none; }
+
+.msg {
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: center;
+}
+
+th {
+    background-color: #6c63ff;
+    color: white;
+}
+
+img {
+    width: 80px;
+    height: 80px;
+}
+
+.backBtn {
+    margin-top: 20px;
+    background: #4dd0ff;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h2>ONLINE VOTING SYSTEM</h2>
+
+<button onclick="showSection('admin')">Admin Panel</button>
+<button onclick="showSection('voter')">Voter Page</button>
+<button onclick="showSection('about')">About Us</button>
+
+<!- ABOUT US SECTION ->
+
+<div id="about" class="hidden">
+
+<h3>About Us</h3>
+
+<p>
+
+This Online Voting System is a simple web-based application designed to conduct secure and easy voting.
+
+</p>
+
+<p>
+
+Allows voters to cast their vote digitally
+
+Prevents duplicate voting
+
+Displays results after election ends
+
+Includes admin control for managing elections
+
+</p>
+
+<p>
+
+This project is developed for educational purposes to demonstrate how voting systems work using HTML, CSS, and JavaScript.
+
+</p>
+
+<p><b>Developed By:</b> VOTEX </p>
+
+<p><b>Contact Us:</b> 7981294567</p>
+
+<p><b>Email_id:</b> votex@gmail.com </p>
+
+</div>
+
+<!-- VOTER -->
+<div id="voter" class="hidden">
+<h3>Voter Panel</h3>
+
+<input type="text" id="voterName" placeholder="Voter Name">
+<input type="text" id="voterId" placeholder="Voter ID" maxlength="10">
+
+<h3>Select Candidate</h3>
+
+<table>
+<tr>
+<th>Select</th>
+<th>Party Logo</th>
+<th>Party Name</th>
+</tr>
+
+<tr>
+<td><input type="radio" name="candidate" value="0"></td>
+<td><img src="c:\Users\apoor\OneDrive\Desktop\PROJECT EXPO\brs.png"></td>
+<td>BRS</td>
+</tr>
+
+<tr>
+<td><input type="radio" name="candidate" value="1"></td>
+<td><img src="c:\Users\apoor\OneDrive\Desktop\PROJECT EXPO\congress.png"></td>
+<td>CONGRESS</td>
+</tr>
+
+<tr>
+<td><input type="radio" name="candidate" value="2"></td>
+<td><img src="c:\Users\apoor\OneDrive\Desktop\PROJECT EXPO\bjp.png"></td>
+<td>BJP</td>
+</tr>
+
+<tr>
+<td><input type="radio" name="candidate" value="3"></td>
+<td><img src="c:\Users\apoor\OneDrive\Desktop\PROJECT EXPO\nota.png"></td>
+<td>NOTA</td>
+</tr>
+
+</table>
+
+<button onclick="castVote()">Vote</button>
+<button onclick="showResults()">Show Results</button>
+
+<div class="msg" id="voterMsg"></div>
+</div>
+
+<!-- ADMIN -->
+<div id="admin" class="hidden">
+<h3>Admin Panel</h3>
+
+<input type="password" id="setPass" placeholder="Set Admin Password">
+<button onclick="setPassword()">Set Password</button>
+
+<input type="password" id="adminPass" placeholder="Enter Admin Password">
+<button onclick="adminLogin()">Login</button>
+
+<div id="adminPanel" class="hidden">
+<button onclick="startElection()">Start Election</button>
+<button onclick="endElection()">End Election</button>
+<div class="msg" id="adminMsg"></div>
+</div>
+</div>
+
+</div>
+
+<script>
+const candidates = ["BRS", "CONGRESS", "BJP", "NOTA"];
+let votes = [0, 0, 0, 0];
+let votedUsers = new Set();
+let electionActive = false;
+let electionEnded = false;
+
+function showSection(section) {
+    ["voter","admin","about"].forEach(id =>
+        document.getElementById(id).classList.add("hidden"));
+    document.getElementById(section).classList.remove("hidden");
+}
+
+function setPassword() {
+    const newPass = setPass.value.trim();
+    if (newPass === "") {
+        alert("Enter a password!");
+        return;
+    }
+    localStorage.setItem("adminPassword", newPass);
+    alert("Password Set Successfully!");
+    setPass.value = "";
+}
+
+function adminLogin() {
+    const storedPass = localStorage.getItem("adminPassword");
+
+    if (!storedPass) {
+        adminMsg.innerHTML = "Set password first!";
+        return;
+    }
+
+    if (adminPass.value === storedPass) {
+        adminPanel.classList.remove("hidden");
+        adminMsg.innerHTML = "✅Login Successful";
+    } else {
+        adminMsg.innerHTML = "❌Wrong Password!";
+    }
+}
+
+function startElection() {
+    electionActive = true;
+    electionEnded = false;
+    adminMsg.innerHTML = "🟢Election Started";
+}
+
+function endElection() {
+    electionActive = false;
+    electionEnded = true;
+    adminMsg.innerHTML = "🔴Election Ended";
+}
+
+function castVote() {
+    const name = voterName.value.trim();
+    const id = voterId.value.trim();
+    const selected = document.querySelector('input[name="candidate"]:checked');
+
+    const namePattern = /^[A-Za-z\s]+$/;
+    const idPattern = /^\d{10}$/;
+
+    if (!electionActive) {
+        voterMsg.innerHTML = "Election not active!";
+        return;
+    }
+
+    if (name === "" || id === "") {
+        voterMsg.innerHTML = "Fill all details!";
+        return;
+    }
+
+    if (!namePattern.test(name)) {
+        voterMsg.innerHTML = "Name must contain only letters!";
+        return;
+    }
+
+    if (!idPattern.test(id)) {
+        voterMsg.innerHTML = "Voter ID must be exactly 10 digits!";
+        return;
+    }
+
+    if (votedUsers.has(id)) {
+        voterMsg.innerHTML = "Already voted!";
+        return;
+    }
+
+    if (!selected) {
+        voterMsg.innerHTML = "Select candidate!";
+        return;
+    }
+
+    votes[selected.value]++;
+    votedUsers.add(id);
+
+    voterMsg.innerHTML = "Vote Cast Successfully!";
+
+    setTimeout(() => {
+        let win = window.open("", "_blank");
+        win.document.write(`
+            <html>
+            <head>
+            <title>Vote Success</title>
+            <style>
+            body{font-family:Arial;text-align:center;padding-top:120px;
+            background:linear-gradient(120deg,#74ebd5,#9face6);}
+            .box{background:white;padding:40px;width:400px;margin:auto;border-radius:10px;}
+            button{padding:10px 20px;margin-top:20px;background:green;color:white;border:none;border-radius:6px;}
+            </style>
+            </head>
+            <body>
+            <div class="box">
+            <h2>✅ Vote Cast Successfully!</h2>
+            <p>Thank you for voting.</p>
+            <button onclick="window.close()">Back</button>
+            </div>
+            </body>
+            </html>
+        `);
+    }, 800);
+
+    voterName.value = "";
+    voterId.value = "";
+    selected.checked = false;
+}
+
+function showResults() {
+    if (!electionEnded) {
+        voterMsg.innerHTML = "Results after election ends!";
+        return;
+    }
+
+    let win = window.open("", "_blank");
+
+    let result = "";
+    let maxVotes = Math.max(...votes);
+    let winners = [];
+
+    for (let i = 0; i < candidates.length; i++) {
+        result += "<p>" + candidates[i] + " : " + votes[i] + " votes</p>";
+        if (votes[i] === maxVotes && maxVotes > 0) {
+            winners.push(candidates[i]);
+        }
+    }
+
+    if (maxVotes === 0) {
+        result += "<h3>No votes cast!</h3>";
+    } else if (winners.length > 1) {
+        result += "<h3>DRAW between " + winners.join(" & ") + "</h3>";
+    } else {
+        result += "<h3>Winner: " + winners[0] + "</h3>";
+    }
+
+    win.document.write(`
+        <html>
+        <head>
+        <title>Election Results</title>
+        <style>
+        body{font-family:Arial;text-align:center;padding:60px;
+        background:linear-gradient(120deg,#74ebd5,#9face6);}
+        .box{background:white;padding:30px;width:500px;margin:auto;border-radius:12px;}
+        button{padding:10px 20px;margin-top:20px;background:green;color:white;border:none;border-radius:6px;}
+        </style>
+        </head>
+        <body>
+        <div class="box">
+        <h2>Election Results</h2>
+        ${result}
+        <button onclick="window.close()">Back</button>
+        </div>
+        </body>
+        </html>
+    `);
+}
+</script>
+
+</body>
+</html>
